@@ -10,29 +10,40 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   /* 手机端默认收起、电脑端默认展开；两边都支持“点别处收起” */
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(false);
 
-  const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
-  const toggle = () => (isDesktop() ? setDesktopOpen((v) => !v) : setMobileOpen((v) => !v));
-  const closeAll = () => { setMobileOpen(false); setDesktopOpen(false); };
-
-  /* 点侧边栏以外的地方 / 按 Esc 都收起 */
   useEffect(() => {
-    if (!mobileOpen && !desktopOpen) return;
-    const onDown = (e: MouseEvent) => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => setIsDesktop(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const toggle = () => (window.matchMedia("(min-width: 768px)").matches ? setDesktopOpen((v) => !v) : setMobileOpen((v) => !v));
+  const closeAll = () => { setMobileOpen(false); setDesktopOpen(false); };
+  /* 只在当前视口真正展开侧边栏时监听。手机上 desktopOpen 的初始值不能把监听打开。 */
+  const sidebarVisible = isDesktop ? desktopOpen : mobileOpen;
+
+  /* 用 click 而不是 mousedown：mousedown 里收起侧边栏会先把主区域挪走，随后的 click 落空，登录按钮要点好几次。 */
+  useEffect(() => {
+    if (!sidebarVisible) return;
+    const onClick = (e: MouseEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el) return;
       if (el.closest("aside")) return;
       if (el.closest('[data-menu-btn="1"]')) return;
+      if (el.closest("[data-auth-dialog]")) return;
       closeAll();
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeAll(); };
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [mobileOpen, desktopOpen]);
+  }, [sidebarVisible]);
 
   /* 手机端抽屉打开时锁住背景滚动 */
   useEffect(() => {

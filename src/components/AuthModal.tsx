@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "./StoreProvider";
 import { useI18n } from "./useI18n";
 
@@ -26,7 +27,9 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => { setError(""); setNotice(""); }, [open, mode]);
   useEffect(() => {
     if (countdown <= 0) return;
@@ -34,7 +37,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
     return () => clearTimeout(id);
   }, [countdown]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const sendCode = async () => {
     if (!EMAIL_RE.test(email.trim())) { setError(t("auth.errEmail")); return; }
@@ -86,8 +89,8 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
   const hint = mode === "reset" ? t("auth.hintReset") : t("auth.remember");
   const submitLabel = mode === "login" ? t("auth.login") : mode === "register" ? t("auth.submitRegister") : t("auth.submitReset");
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
+  return createPortal(
+    <div data-auth-dialog="1" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50" onClick={onClose}>
       <div className="w-[min(420px,92vw)] rounded-2xl bg-white p-6 dark:bg-neutral-800" onClick={(e) => e.stopPropagation()}>
         {/* 登录 / 注册切换；重置密码从登录页进入 */}
         <div className="mb-4 flex rounded-lg bg-neutral-100 p-1 text-sm dark:bg-neutral-700">
@@ -98,11 +101,11 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
           ))}
         </div>
 
-        <h3 className="text-lg font-bold">{title}</h3>
+        <h3 id="auth-dialog-title" className="text-lg font-bold">{title}</h3>
         <p className="mt-1 text-sm text-neutral-500">{hint}</p>
 
         <input className="mt-4 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 outline-none dark:border-neutral-600 dark:bg-neutral-700"
-          type="email" placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          type="email" placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoFocus />
 
         {mode !== "login" && (
           <>
@@ -148,6 +151,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
