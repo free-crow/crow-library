@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeCode, createAccount, findAccount, isValidEmail, normalizeEmail } from "@/lib/server/accounts";
+import { storeDownResponse } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 
@@ -17,17 +18,18 @@ export async function POST(req: NextRequest) {
   if (password.length < 6) return NextResponse.json({ error: "密码至少 6 位" }, { status: 400 });
   if (!/^\d{6}$/.test(code)) return NextResponse.json({ error: "请输入 6 位验证码" }, { status: 400 });
 
-  if (await findAccount(email)) {
-    return NextResponse.json({ error: "该邮箱已注册，请直接登录", code: "EMAIL_TAKEN" }, { status: 409 });
-  }
-  if (!(await consumeCode(email, code))) {
-    return NextResponse.json({ error: "验证码错误或已过期", code: "CODE_INVALID" }, { status: 400 });
-  }
-
   try {
+    if (await findAccount(email)) {
+      return NextResponse.json({ error: "该邮箱已注册，请直接登录", code: "EMAIL_TAKEN" }, { status: 409 });
+    }
+    if (!(await consumeCode(email, code))) {
+      return NextResponse.json({ error: "验证码错误或已过期", code: "CODE_INVALID" }, { status: 400 });
+    }
     const account = await createAccount(email, password, nick);
     return NextResponse.json({ user: { email: account.email, nick: account.nick, verified: true } });
   } catch (e) {
+    const down = storeDownResponse(e);
+    if (down) return down;
     const msg = e instanceof Error ? e.message : "";
     if (msg === "EMAIL_TAKEN") return NextResponse.json({ error: "该邮箱已注册，请直接登录", code: "EMAIL_TAKEN" }, { status: 409 });
     return NextResponse.json({ error: "注册失败，请稍后重试" }, { status: 500 });

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
-import { useApp } from "./StoreProvider";
+import { useApp, useAuth } from "./StoreProvider";
 import { useI18n } from "./useI18n";
 import { LANGS } from "@/lib/i18n";
 
 export default function Topbar({ onMenu, sidebarOpen }: { onMenu: () => void; sidebarOpen: boolean }) {
   const router = useRouter();
   const { theme, setTheme, user, lang, setLang } = useApp();
+  const { openAuth } = useAuth();
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [langOpen, setLangOpen] = useState(false);
@@ -86,9 +87,10 @@ export default function Topbar({ onMenu, sidebarOpen }: { onMenu: () => void; si
         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       ><Icon name="theme" size={17} /></button>
       <button
+        type="button"
         className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white"
         title={user ? user.email : t("top.guest")}
-        onClick={() => router.push("/profile")}
+        onClick={() => { if (user) router.push("/profile"); else openAuth(); }}
       >{user ? user.nick.slice(0, 1) : <Icon name="user" size={16} />}</button>
     </header>
   );

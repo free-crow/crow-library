@@ -34,7 +34,7 @@ export default function Sidebar({ open, desktopOpen, onClose }: { open: boolean;
   const admin = isAdminEmail(user?.email);
 
   return (
-    <aside className={`fixed inset-y-0 left-0 z-50 flex w-56 flex-col border-r border-neutral-200 bg-white px-3 py-4 transition-transform dark:border-neutral-700 dark:bg-neutral-900 ${open ? "translate-x-0" : "-translate-x-full"} ${desktopOpen ? "md:translate-x-0" : "md:-translate-x-full"}`}>
+    <aside className={`fixed inset-y-0 left-0 z-50 flex w-56 flex-col border-r border-neutral-200 bg-white px-3 py-4 transition-transform dark:border-neutral-700 dark:bg-neutral-900 ${open ? "translate-x-0 pointer-events-auto" : "-translate-x-full pointer-events-none"} ${desktopOpen ? "md:translate-x-0 md:pointer-events-auto" : "md:-translate-x-full md:pointer-events-none"}`}>
       <Link href="/" className="flex items-center gap-2 px-2 pb-4" onClick={onClose}>
         <img src="/images/crow.jpg" alt={t("brand.crow")} className="h-8 w-8 rounded-full object-cover" />
         <span className="text-base font-bold">{t("brand.name")}</span>

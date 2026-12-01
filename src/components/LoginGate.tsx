@@ -17,7 +17,7 @@ export default function LoginGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="py-16 text-center text-neutral-500">
         {t("gate.need")}
-        <button className="ml-3 rounded-lg bg-accent px-4 py-2 text-sm text-white" onClick={openAuth}>{t("gate.login")}</button>
+        <button type="button" className="ml-3 rounded-lg bg-accent px-4 py-2 text-sm text-white" onClick={openAuth}>{t("gate.login")}</button>
       </div>
     );
   }

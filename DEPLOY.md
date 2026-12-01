@@ -41,6 +41,20 @@ Copy-Item .env.example .env.local
 发布时请从 `final-version` 项目目录运行 Vercel CLI 的生产部署命令。项目中的 `.vercelignore` 会排除 `.env.local`、构建缓存、依赖目录和测试产物；不要在托管平台导入本机环境文件。首次部署需要在 Vercel 完成账号登录并创建项目；平台会提供一个可分享的 `*.vercel.app` 网址。自定义域名可之后另行绑定。
 
 正式启用 Supabase 或真实 AI 前，必须在托管平台的环境变量设置中单独配置所需变量，并先核实公开密钥类型、RLS 策略、后台权限及删除流程。不要上传 service role key 或任何数据库密码到客户端环境变量。
+## 账号存在哪里
+
+登录状态保存在每位访客自己的浏览器里。退出登录只清除这部分本地状态，账号本身必须已经写进下面三种持久化库之一，否则下次登录不能假装「账号不存在」。
+
+服务端按这个顺序选用**第一个真正打开**的库，并让 `/api/status` 的 `accountStore` 返回该结果：
+
+1. **EdgeOne Blob**（`edgeone-blob`）。站点部署在 EdgeOne Pages / Makers 上时，平台会注入 Blob 凭证，代码调用 `@edgeone/pages-blob` 的 `getStore("crow-accounts")` 即可，不需要把令牌写进仓库或环境文件。读写使用强一致，避免刚注册完立刻登录还读不到。
+2. **Supabase**（`supabase`）。`NEXT_PUBLIC_SUPABASE_URL` 和 anon key 或 service role key 都已设置，并且在超时内能查询到 `crow_accounts`。只配置了 URL、域名不存在、或表还没建，都不算打开。请执行 `supabase/accounts.sql`（含密码重置需要的 update 策略）。已有项目要补一次 `crow_accounts_update` 策略，或改用 service role key。
+3. **文件目录**（`file`）。开发环境使用项目下的 `.data/`。生产环境只有显式设置 `CROW_DATA_DIR`（指向一块会保留的磁盘）才使用文件。
+
+都不可用时，注册、登录、验证码和重置密码返回 HTTP 503，正文是「账号服务暂不可用」，代码 `STORE_UNAVAILABLE`。生产进程不会把项目里的 `.data` 或进程内存写成「注册成功」。探测超时默认 3 秒，可用 `CROW_ACCOUNT_STORE_TIMEOUT_MS` 调整。
+
+当前公开站点如果仍指向一个无法解析的 Supabase 项目，并且 EdgeOne 还没有注入 Blob 凭证，发布本修复后登录会明确返回服务不可用，直到上面任意一种库真正可用。本仓库不能代为创建 Supabase 项目或 EdgeOne Blob 令牌。
+
 ## 初始化 Supabase
 
 1. 在 Supabase 控制台创建项目，并在项目的 API 设置中取得 Project URL 和 anon key。

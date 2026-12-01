@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  /* 保持 SDK 里的部署凭证占位符，方便 EdgeOne 在运行时注入，而不是被打进一份改写过的包。 */
+  serverExternalPackages: ["@edgeone/pages-blob"],
   /**
    * 公版全文 JSON 单本可达 3MB+，默认缓存策略会让每次打开都重新下载。
    * 这里给静态书籍数据与 PDF worker 设置长缓存，多人同时打开时走浏览器/ CDN 缓存，不再卡顿。

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { findAccount, isValidEmail, issueCode, normalizeEmail } from "@/lib/server/accounts";
+import { storeDownResponse } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 
@@ -72,15 +73,25 @@ export async function POST(req: NextRequest) {
   const purpose = body.purpose === "reset" ? "reset" : "register";
   if (!isValidEmail(email)) return NextResponse.json({ error: "请输入正确的邮箱地址" }, { status: 400 });
 
-  const exists = Boolean(await findAccount(email));
-  if (purpose === "reset" && !exists) {
-    return NextResponse.json({ error: "该邮箱尚未注册，请先注册", code: "EMAIL_NOT_FOUND" }, { status: 404 });
+  let exists = false;
+  let code = "";
+  let retryAfter: number | undefined;
+  try {
+    exists = Boolean(await findAccount(email));
+    if (purpose === "reset" && !exists) {
+      return NextResponse.json({ error: "该邮箱尚未注册，请先注册", code: "EMAIL_NOT_FOUND" }, { status: 404 });
+    }
+    if (purpose === "register" && exists) {
+      return NextResponse.json({ error: "该邮箱已注册，请直接登录", code: "EMAIL_TAKEN" }, { status: 409 });
+    }
+    const issued = await issueCode(email);
+    code = issued.code;
+    retryAfter = issued.retryAfter;
+  } catch (error) {
+    const down = storeDownResponse(error);
+    if (down) return down;
+    return NextResponse.json({ error: "账号服务暂不可用", code: "STORE_UNAVAILABLE" }, { status: 503 });
   }
-  if (purpose === "register" && exists) {
-    return NextResponse.json({ error: "该邮箱已注册，请直接登录", code: "EMAIL_TAKEN" }, { status: 409 });
-  }
-
-  const { code, retryAfter } = await issueCode(email);
   if (retryAfter) {
     return NextResponse.json({ error: `请 ${retryAfter} 秒后再试`, retryAfter }, { status: 429 });
   }
