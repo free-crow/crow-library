@@ -228,7 +228,7 @@ describe("account store", { concurrency: 1 }, () => {
     assert.equal(codeRes.status, 503);
     assert.equal((await codeRes.json()).code, "STORE_UNAVAILABLE");
 
-    const statusRes = await status();
+    const statusRes = await status(request({}));
     assert.equal((await statusRes.json()).accountStore, "unavailable");
     await assert.rejects(() => createAccount("reader@example.com", "secret12"), StoreUnavailableError);
     await assert.rejects(() => readFile(path.join(process.cwd(), ".data", "accounts.json"), "utf8"), (error: NodeJS.ErrnoException) => error.code === "ENOENT");
@@ -247,7 +247,7 @@ describe("account store", { concurrency: 1 }, () => {
     try {
       assert.equal(await accountStoreKind(), "unavailable");
       assert.ok(Date.now() - started < 2000);
-      const body = await (await status()).json();
+      const body = await (await status(request({}))).json();
       assert.equal(body.supabase, "on");
       assert.equal(body.accountStore, "unavailable");
       const loginRes = await login(request({ email: "reader@example.com", password: "secret12" }));
@@ -285,8 +285,8 @@ describe("account store", { concurrency: 1 }, () => {
     const relogin = await login(request({ email, password: "secret12" }));
     assert.equal(relogin.status, 200);
     assert.equal((await relogin.json()).user.nick, "读者");
-    assert.equal((await status()).status, 200);
-    assert.equal((await (await status()).json()).accountStore, "file");
+    assert.equal((await status(request({}))).status, 200);
+    assert.equal((await (await status(request({}))).json()).accountStore, "file");
   });
 
   test("production uses CROW_DATA_DIR and prefers blob over supabase over file", async () => {
@@ -381,7 +381,7 @@ describe("account store", { concurrency: 1 }, () => {
       assert.equal(relogin.status, 200);
       assert.equal((await relogin.json()).user.nick, "读者");
       assert.equal((await login(request({ email, password: "wrong-password" }))).status, 401);
-      const body = await (await status()).json();
+      const body = await (await status(request({}))).json();
       assert.equal(body.accountStore, "edgeone-blob");
       await assert.rejects(
         () => readFile(path.join(process.cwd(), ".data", "accounts.json"), "utf8"),

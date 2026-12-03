@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** 运行时配置状态（不含任何密钥内容）。accountStore 是这次真正打开的库，不是「环境变量写了就算」。 */
-export async function GET(req?: NextRequest) {
+export async function GET(req: NextRequest) {
   return runWithAccountRequest(req, () => statusPayload());
 }
 
