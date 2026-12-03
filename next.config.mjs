@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  /* 保持 SDK 里的部署凭证占位符，方便 EdgeOne 在运行时注入，而不是被打进一份改写过的包。 */
+  /* 不让 Next 改写 SDK 里的 {{PAGES_BLOB_DEPLOY_CREDENTIAL}}。
+     Route Handler 部署时不会替换这个占位符；凭证注入发生在 cloud-functions 的 onRequest 里。 */
   serverExternalPackages: ["@edgeone/pages-blob"],
   /**
    * 公版全文 JSON 单本可达 3MB+，默认缓存策略会让每次打开都重新下载。

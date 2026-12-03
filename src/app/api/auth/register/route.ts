@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeCode, createAccount, findAccount, isValidEmail, normalizeEmail } from "@/lib/server/accounts";
+import { runWithAccountRequest } from "@/lib/server/accountStore";
 import { storeDownResponse } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 
 /** 注册：校验邮箱验证码 → 自定义密码 → 建号（一个邮箱只能注册一次） */
 export async function POST(req: NextRequest) {
+  return runWithAccountRequest(req, () => registerWithStore(req));
+}
+
+async function registerWithStore(req: NextRequest) {
   let body: { email?: unknown; code?: unknown; password?: unknown; nick?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误" }, { status: 400 }); }
 

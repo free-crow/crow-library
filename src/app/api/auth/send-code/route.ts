@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { findAccount, isValidEmail, issueCode, normalizeEmail } from "@/lib/server/accounts";
+import { runWithAccountRequest } from "@/lib/server/accountStore";
 import { storeDownResponse } from "@/lib/server/http";
 
 export const runtime = "nodejs";
@@ -67,6 +68,10 @@ async function sendByResend(email: string, code: string, purpose: "register" | "
 }
 
 export async function POST(req: NextRequest) {
+  return runWithAccountRequest(req, () => sendCodeWithStore(req));
+}
+
+async function sendCodeWithStore(req: NextRequest) {
   let body: { email?: unknown; purpose?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误" }, { status: 400 }); }
   const email = typeof body.email === "string" ? normalizeEmail(body.email) : "";

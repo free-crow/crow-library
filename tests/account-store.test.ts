@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { NextRequest } from "next/server";
 import {
+  accountFunctionOriginFromRequest,
   accountStoreKind,
   defaultFileDir,
   defaultOpenBlob,
@@ -16,6 +17,7 @@ import {
   type StoredAccount,
   type StoredCode,
 } from "../src/lib/server/accountStore";
+import { MAC_HEADER, TS_HEADER, handleAccountBlobRequest, signAccountBlob } from "../cloud-functions/lib/account-blob-protocol.js";
 import { createAccount, issueCode, verifyPassword } from "../src/lib/server/accounts";
 import { POST as login } from "../src/app/api/auth/login/route";
 import { POST as register } from "../src/app/api/auth/register/route";
@@ -31,6 +33,10 @@ const ENV_KEYS = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "PAGES_BLOB_DEPLOY_CREDENTIAL",
   "PAGES_PROJECT_ID",
+  "CROW_BLOB_FUNCTION",
+  "CROW_ACCOUNT_FUNCTION_ORIGIN",
+  "CROW_ACCOUNT_STORE_KEY",
+  "SMTP_PASS",
 ] as const;
 
 function snapshotEnv() {
@@ -93,6 +99,10 @@ describe("account store", { concurrency: 1 }, () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.PAGES_BLOB_DEPLOY_CREDENTIAL;
     delete process.env.PAGES_PROJECT_ID;
+    delete process.env.CROW_ACCOUNT_FUNCTION_ORIGIN;
+    delete process.env.CROW_ACCOUNT_STORE_KEY;
+    delete process.env.SMTP_PASS;
+    process.env.CROW_BLOB_FUNCTION = "off";
     resetAccountStoreForTests();
   });
 
@@ -126,10 +136,84 @@ describe("account store", { concurrency: 1 }, () => {
     assert.equal(defaultFileDir(), "/var/lib/crow");
   });
 
-  test("blob without injected credentials fails closed and does not hang", async () => {
+  test("blob without injected credentials logs MISSING_ENVIRONMENT and does not hang", async () => {
+    const warnings: string[] = [];
+    const original = console.warn;
+    console.warn = (...args: unknown[]) => { warnings.push(args.map(String).join(" ")); };
     const started = Date.now();
-    assert.equal(await defaultOpenBlob(), null);
-    assert.ok(Date.now() - started < 1000);
+    try {
+      assert.equal(await defaultOpenBlob(), null);
+      assert.ok(Date.now() - started < 1000);
+    } finally {
+      console.warn = original;
+    }
+    const text = warnings.join("\n");
+    assert.match(text, /MISSING_ENVIRONMENT/);
+    assert.match(text, /deployCredential/);
+  });
+
+  test("only the production site host is accepted for the blob function", () => {
+    assert.equal(
+      accountFunctionOriginFromRequest({ headers: new Headers({ host: "crowlibrary.top" }) }),
+      "https://crowlibrary.top",
+    );
+    assert.equal(
+      accountFunctionOriginFromRequest({ headers: new Headers({ "x-forwarded-host": "www.crowlibrary.top", "x-forwarded-proto": "https" }) }),
+      "https://www.crowlibrary.top",
+    );
+    assert.equal(
+      accountFunctionOriginFromRequest({ headers: new Headers({ host: "evil.example", "x-forwarded-proto": "https" }) }),
+      null,
+    );
+    assert.equal(accountFunctionOriginFromRequest(undefined), null);
+  });
+
+  test("native cloud function statically imports getStore and exports onRequest", async () => {
+    const source = await readFile(new URL("../cloud-functions/api/crow-account-store.js", import.meta.url), "utf8");
+    assert.match(source, /import\s*\{[^}]*\bgetStore\b[^}]*\}\s*from\s*["']@edgeone\/pages-blob["']/);
+    assert.match(source, /export\s+async\s+function\s+onRequest/);
+    assert.match(source, /export\s+default\s+onRequest/);
+    assert.equal(source.includes("await import("), false);
+    assert.equal(source.includes("PAGES_BLOB_DEPLOY_CREDENTIAL"), false);
+    const mod = await import("../cloud-functions/api/crow-account-store.js");
+    assert.equal(typeof mod.onRequest, "function");
+    assert.equal(mod.default, mod.onRequest);
+
+    const body = JSON.stringify({ op: "probe" });
+    const ts = String(Date.now());
+    const response = await mod.onRequest({
+      request: new Request("http://127.0.0.1/api/crow-account-store", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          [TS_HEADER]: ts,
+          [MAC_HEADER]: signAccountBlob("test-store-key", ts, body),
+        },
+        body,
+      }),
+      env: { CROW_ACCOUNT_STORE_KEY: "test-store-key" },
+    });
+    assert.equal(response.status, 503);
+    const payload = await response.json() as { code?: string; message?: string };
+    assert.equal(payload.code, "MISSING_ENVIRONMENT");
+    assert.match(payload.message || "", /deployCredential/);
+  });
+
+  test("unauthenticated blob function calls do not return account secrets", async () => {
+    const response = await handleAccountBlobRequest(new Request("http://127.0.0.1/api/crow-account-store", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ op: "get", key: "accounts/reader%40example.com" }),
+    }), {
+      env: { CROW_ACCOUNT_STORE_KEY: "test-store-key" },
+      async get() { return { hash: "stored-password-hash", salt: "stored-salt" }; },
+      async set() { throw new Error("should not write"); },
+      async delete() { throw new Error("should not delete"); },
+    });
+    assert.equal(response.status, 401);
+    const text = await response.text();
+    assert.equal(text.includes("stored-password-hash"), false);
+    assert.equal(text.includes("stored-salt"), false);
   });
 
   test("production without a durable store returns 503 instead of a missing account", async () => {
@@ -243,6 +327,69 @@ describe("account store", { concurrency: 1 }, () => {
     await createAccount("file@example.com", "secret12");
     const saved = JSON.parse(await readFile(path.join(dir, "accounts.json"), "utf8"));
     assert.equal(saved["file@example.com"].email, "file@example.com");
+  });
+
+  test("register then a fresh login still finds the account stored by the blob function", async () => {
+    const records = new Map<string, unknown>();
+    const server = http.createServer(async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      const headers = new Headers();
+      const mac = req.headers["x-crow-account-mac"];
+      const ts = req.headers["x-crow-account-ts"];
+      if (typeof mac === "string") headers.set("x-crow-account-mac", mac);
+      if (typeof ts === "string") headers.set("x-crow-account-ts", ts);
+      const response = await handleAccountBlobRequest(new Request("http://127.0.0.1/api/crow-account-store", {
+        method: req.method,
+        headers,
+        body: Buffer.concat(chunks),
+      }), {
+        env: { CROW_ACCOUNT_STORE_KEY: "test-store-key" },
+        async get(key) { return records.has(key) ? records.get(key) : null; },
+        async set(key, value) { records.set(key, value); },
+        async delete(key) { records.delete(key); },
+      });
+      const payload = Buffer.from(await response.arrayBuffer());
+      res.writeHead(response.status, { "content-type": "application/json" });
+      res.end(payload);
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("no port");
+    delete process.env.CROW_BLOB_FUNCTION;
+    process.env.CROW_ACCOUNT_FUNCTION_ORIGIN = `http://127.0.0.1:${address.port}`;
+    process.env.CROW_ACCOUNT_STORE_KEY = "test-store-key";
+    resetAccountStoreForTests();
+    const email = "blob-reader@example.com";
+    try {
+      const codeRes = await sendCode(request({ email, purpose: "register" }));
+      assert.equal(codeRes.status, 200);
+      const demoCode = (await codeRes.json()).demoCode;
+      assert.equal(typeof demoCode, "string");
+
+      const reg = await register(request({ email, code: demoCode, password: "secret12", nick: "读者" }));
+      assert.equal(reg.status, 200);
+      assert.equal((await reg.json()).user.nick, "读者");
+      assert.equal(JSON.stringify([...records.values()]).includes("secret12"), false);
+
+      resetAccountStoreForTests();
+      process.env.CROW_ACCOUNT_FUNCTION_ORIGIN = `http://127.0.0.1:${address.port}`;
+      process.env.CROW_ACCOUNT_STORE_KEY = "test-store-key";
+      delete process.env.CROW_BLOB_FUNCTION;
+
+      const relogin = await login(request({ email, password: "secret12" }));
+      assert.equal(relogin.status, 200);
+      assert.equal((await relogin.json()).user.nick, "读者");
+      assert.equal((await login(request({ email, password: "wrong-password" }))).status, 401);
+      const body = await (await status()).json();
+      assert.equal(body.accountStore, "edgeone-blob");
+      await assert.rejects(
+        () => readFile(path.join(process.cwd(), ".data", "accounts.json"), "utf8"),
+        (error: NodeJS.ErrnoException) => error.code === "ENOENT",
+      );
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
   });
 
   test("a failed write on the chosen store does not fall through to a file", async () => {

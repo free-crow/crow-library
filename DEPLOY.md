@@ -47,13 +47,19 @@ Copy-Item .env.example .env.local
 
 服务端按这个顺序选用**第一个真正打开**的库，并让 `/api/status` 的 `accountStore` 返回该结果：
 
-1. **EdgeOne Blob**（`edgeone-blob`）。站点部署在 EdgeOne Pages / Makers 上时，平台会注入 Blob 凭证，代码调用 `@edgeone/pages-blob` 的 `getStore("crow-accounts")` 即可，不需要把令牌写进仓库或环境文件。读写使用强一致，避免刚注册完立刻登录还读不到。
+1. **EdgeOne Blob**（`edgeone-blob`）。不需要把 Blob 令牌写进仓库或控制台。`@edgeone/pages-blob` 只在占位符 `{{PAGES_BLOB_DEPLOY_CREDENTIAL}}` 被部署替换，或同时提供 `PAGES_BLOB_DEPLOY_CREDENTIAL` 与 `PAGES_PROJECT_ID` 时才能 `getStore`。Next.js Route Handler 不会做这次替换（`serverExternalPackages` 也会保住占位符），缺凭证时 SDK 同步抛出 `MISSING_ENVIRONMENT`，日志里会有这个 code 和 message。正式站点因此把账号读写转到原生 Cloud Function `cloud-functions/api/crow-account-store.js`（`POST /api/crow-account-store`）：它静态 `import { getStore } from "@edgeone/pages-blob"` 并在 `onRequest` 里调用 `getStore({ name: "crow-accounts", consistency: "strong" })`，由 EdgeOne 在 Makers Function 里注入凭证。Next.js 用已经配置的 `SMTP_PASS`（或可选的 `CROW_ACCOUNT_STORE_KEY`）给这次内部调用签名，避免把密码哈希暴露成公开接口。读写使用强一致，避免刚注册完立刻登录还读不到。
 2. **Supabase**（`supabase`）。`NEXT_PUBLIC_SUPABASE_URL` 和 anon key 或 service role key 都已设置，并且在超时内能查询到 `crow_accounts`。只配置了 URL、域名不存在、或表还没建，都不算打开。请执行 `supabase/accounts.sql`（含密码重置需要的 update 策略）。已有项目要补一次 `crow_accounts_update` 策略，或改用 service role key。
 3. **文件目录**（`file`）。开发环境使用项目下的 `.data/`。生产环境只有显式设置 `CROW_DATA_DIR`（指向一块会保留的磁盘）才使用文件。
 
 都不可用时，注册、登录、验证码和重置密码返回 HTTP 503，正文是「账号服务暂不可用」，代码 `STORE_UNAVAILABLE`。生产进程不会把项目里的 `.data` 或进程内存写成「注册成功」。探测超时默认 3 秒，可用 `CROW_ACCOUNT_STORE_TIMEOUT_MS` 调整。
 
-当前公开站点如果仍指向一个无法解析的 Supabase 项目，并且 EdgeOne 还没有注入 Blob 凭证，发布本修复后登录会明确返回服务不可用，直到上面任意一种库真正可用。本仓库不能代为创建 Supabase 项目或 EdgeOne Blob 令牌。
+部署到 EdgeOne 并自动发布后，用下面三步确认 Blob 已经接上，而不是只看 Supabase 环境变量：
+
+1. `GET https://crowlibrary.top/api/status` 的 `accountStore` 为 `edgeone-blob`。`supabase: "on"` 只说明公开环境变量存在，不代表 `crow_accounts` 能用。
+2. EdgeOne Blob 控制台出现命名空间 `crow-accounts`，并且 Blob 操作次数不再是 0。
+3. 新注册一个账号，退出登录后再用同一邮箱和密码登录，仍然能进入。退出登录只清浏览器本地状态。
+
+如果仍是 `unavailable`，在函数日志里查找 `Crow Library EdgeOne Blob open failed`。`MISSING_ENVIRONMENT` / `Missing: deployCredential` 表示这次 `getStore` 没拿到平台凭证；`function open failed` 表示 Next.js 没能调用到上面的 Cloud Function。
 
 ## 初始化 Supabase
 

@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeCode, findAccount, isValidEmail, normalizeEmail, updatePassword } from "@/lib/server/accounts";
+import { runWithAccountRequest } from "@/lib/server/accountStore";
 import { storeDownResponse } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 
 /** 重置密码：邮箱验证码校验通过后，写入新密码并直接登录 */
 export async function POST(req: NextRequest) {
+  return runWithAccountRequest(req, () => resetWithStore(req));
+}
+
+async function resetWithStore(req: NextRequest) {
   let body: { email?: unknown; code?: unknown; password?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误" }, { status: 400 }); }
 

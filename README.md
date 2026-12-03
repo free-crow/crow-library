@@ -111,7 +111,7 @@ supabase/
 ## 当前实现概况
 
 - `/ask`、`/plan`、`/admin` 等页面和相关 API 代码已存在，但不能视为通过线上验收；AI 与后台的服务端身份、授权及额度控制仍需完善。
-- `/api/auth/send-code`、`/api/auth/register`、`/api/auth/login` 和 `/api/auth/reset-password` 实现了自定义验证码/密码流程。真实邮件投递取决于 SMTP 或 Resend 配置；未配置或发送失败时会返回演示码。账号 API 返回用户资料但不建立服务端会话。账号是否保存成功以服务端持久化库为准：EdgeOne 上优先使用平台注入凭证的 Blob；否则使用能连通的 Supabase；开发环境或设置了 `CROW_DATA_DIR` 时使用该目录下的文件。`/api/status` 的 `accountStore` 是实际打开的库（`edgeone-blob`、`supabase`、`file` 或 `unavailable`）。库不可用时返回 503 和「账号服务暂不可用」，退出登录只清浏览器本地状态，不会把库里的账号说成不存在。
+- `/api/auth/send-code`、`/api/auth/register`、`/api/auth/login` 和 `/api/auth/reset-password` 实现了自定义验证码/密码流程。真实邮件投递取决于 SMTP 或 Resend 配置；未配置或发送失败时会返回演示码。账号 API 返回用户资料但不建立服务端会话。账号是否保存成功以服务端持久化库为准：EdgeOne 上优先使用 Blob。Next.js 路由拿不到平台注入的 Blob 凭证时，账号读写转到 `cloud-functions/api/crow-account-store.js`，由原生 Cloud Function 调用 `getStore("crow-accounts")`；否则使用能连通的 Supabase；开发环境或设置了 `CROW_DATA_DIR` 时使用该目录下的文件。`/api/status` 的 `accountStore` 是实际打开的库（`edgeone-blob`、`supabase`、`file` 或 `unavailable`）。库不可用时返回 503 和「账号服务暂不可用」，退出登录只清浏览器本地状态，不会把库里的账号说成不存在。
 - `src/lib/store.ts` 将用户和阅读数据保存在浏览器 `localStorage`；Supabase schema 与部分同步函数已存在，但当前登录流程没有云同步所需的 Supabase 用户 ID，不能据此宣称已实现跨设备同步。
 - 阅读器包含 TXT、EPUB/PDF 相关实现；EPUB 定位恢复和部分阅读设置有缺口，实际浏览器可用性尚未验收。
 - `NEXT_PUBLIC_ADMIN_EMAILS` 等前端可见配置不能作为安全授权边界；上线前需对管理操作实施服务端鉴权。
