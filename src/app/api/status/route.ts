@@ -1,11 +1,15 @@
-import { NextResponse } from "next/server";
-import { accountStoreKind } from "@/lib/server/accountStore";
+import { NextRequest, NextResponse } from "next/server";
+import { accountStoreKind, runWithAccountRequest } from "@/lib/server/accountStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** 运行时配置状态（不含任何密钥内容）。accountStore 是这次真正打开的库，不是「环境变量写了就算」。 */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  return runWithAccountRequest(req, () => statusPayload());
+}
+
+async function statusPayload() {
   const hasSMTP = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
   const accountStore = await accountStoreKind();
   return NextResponse.json({

@@ -1,11 +1,21 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { PagesBlobStore } from "@edgeone/pages-blob";
-import { ACCOUNT_TABLE, CODE_TABLE, accountStoreTimeoutMs, resetServerDbCache, serverDb } from "./db";
+import {
+  ACCOUNT_BLOB_PATH,
+  MAC_HEADER,
+  TS_HEADER,
+  accountStoreKey,
+  signAccountBlob,
+} from "../../../cloud-functions/lib/account-blob-protocol.js";
+import { ACCOUNT_TABLE, CODE_TABLE, accountStoreTimeoutMs, fetchWithTimeout, resetServerDbCache, serverDb } from "./db";
 
 /**
  * 账号只在「真正打开」的持久化存储里算创建成功。
- * 顺序：EdgeOne Blob（平台注入凭证）→ 能连通的 Supabase → 开发环境或 CROW_DATA_DIR 指向的目录。
+ * 顺序：EdgeOne Blob → 能连通的 Supabase → 开发环境或 CROW_DATA_DIR 指向的目录。
+ * Blob 先在本进程调用 getStore；Next.js Route Handler 拿不到平台注入的凭证时，
+ * 改走 cloud-functions 里的原生函数（那里才会替换部署凭证占位符）。
  * 生产环境不会把项目里的 .data 或进程内存当成成功。都不可用时调用方返回 503。
  */
 
@@ -46,6 +56,9 @@ export class StoreUnavailableError extends Error {
 
 const BLOB_NAME = "crow-accounts";
 const FAILURE_TTL_MS = 15_000;
+const PRODUCTION_BLOB_ORIGIN = "https://crowlibrary.top";
+
+const accountRequestAls = new AsyncLocalStorage<{ origin: string | null }>();
 
 type Opener = () => Promise<DurableStore | null>;
 
@@ -74,6 +87,67 @@ export function resetAccountStoreForTests() {
   deps.openSupabase = defaultOpenSupabase;
   deps.fileDir = defaultFileDir;
   resetServerDbCache();
+}
+
+function headerValue(value: string | null): string | null {
+  if (!value) return null;
+  const first = value.split(",")[0]?.trim();
+  return first || null;
+}
+
+/** 只接受本站域名，避免把账号请求转到请求头里随便写的 Host。 */
+export function accountFunctionOriginFromRequest(req: { headers?: { get(name: string): string | null } } | undefined): string | null {
+  const headers = req?.headers;
+  if (!headers || typeof headers.get !== "function") return null;
+  const host = headerValue(headers.get("x-forwarded-host")) || headerValue(headers.get("host"));
+  if (!host) return null;
+  const proto = headerValue(headers.get("x-forwarded-proto")) || "https";
+  if (proto !== "http" && proto !== "https") return null;
+  let hostname = host;
+  try {
+    hostname = new URL(`${proto}://${host}`).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (hostname !== "crowlibrary.top" && !hostname.endsWith(".crowlibrary.top")) return null;
+  return `${proto}://${host}`;
+}
+
+export function runWithAccountRequest<T>(
+  req: { headers?: { get(name: string): string | null } } | undefined,
+  work: () => Promise<T>,
+): Promise<T> {
+  return accountRequestAls.run({ origin: accountFunctionOriginFromRequest(req) }, work);
+}
+
+function configuredFunctionOrigin(): string | null {
+  const configured = process.env.CROW_ACCOUNT_FUNCTION_ORIGIN?.trim();
+  if (!configured) return null;
+  try {
+    const url = new URL(configured);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.username || url.password) return null;
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return null;
+  }
+}
+
+function resolveBlobFunctionOrigin(): string | null {
+  const configured = configuredFunctionOrigin();
+  if (configured) return configured;
+  const fromRequest = accountRequestAls.getStore()?.origin ?? null;
+  if (fromRequest) return fromRequest;
+  if (process.env.NODE_ENV === "production") return PRODUCTION_BLOB_ORIGIN;
+  return null;
+}
+
+function describeBlobError(error: unknown): string {
+  if (error instanceof Error) {
+    const code = "code" in error && typeof error.code === "string" ? error.code : "";
+    return [code, error.message].filter(Boolean).join(" ");
+  }
+  return String(error);
 }
 
 export function setAccountStoreDepsForTests(partial: Partial<typeof deps>) {
@@ -123,7 +197,8 @@ function blobStore(blob: PagesBlobStore): DurableStore {
     let value: unknown;
     try {
       value = await withTimeout(blob.get(key, { type: "json", consistency: "strong" }));
-    } catch {
+    } catch (error) {
+      console.warn(`Crow Library EdgeOne Blob read failed: ${describeBlobError(error)}`);
       throw new StoreUnavailableError();
     }
     if (value == null) return null;
@@ -133,7 +208,8 @@ function blobStore(blob: PagesBlobStore): DurableStore {
   const write = async (key: string, value: unknown) => {
     try {
       await withTimeout(blob.setJSON(key, value));
-    } catch {
+    } catch (error) {
+      console.warn(`Crow Library EdgeOne Blob write failed: ${describeBlobError(error)}`);
       throw new StoreUnavailableError();
     }
   };
@@ -159,36 +235,133 @@ function blobStore(blob: PagesBlobStore): DurableStore {
     async deleteCode(email) {
       try {
         await withTimeout(blob.delete(codeKey(email)));
-      } catch {
+      } catch (error) {
+        console.warn(`Crow Library EdgeOne Blob delete failed: ${describeBlobError(error)}`);
         throw new StoreUnavailableError();
       }
     },
   };
 }
 
-export async function defaultOpenBlob(): Promise<DurableStore | null> {
+async function postAccountBlob(url: string, secret: string, payload: Record<string, unknown>): Promise<{
+  ok: boolean;
+  value?: unknown;
+  error?: string;
+  code?: string;
+  message?: string;
+}> {
+  const body = JSON.stringify(payload);
+  const ts = String(Date.now());
+  const response = await fetchWithTimeout(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      [TS_HEADER]: ts,
+      [MAC_HEADER]: signAccountBlob(secret, ts, body),
+    },
+    body,
+    cache: "no-store",
+  });
+  const text = await response.text();
+  let parsed: { ok?: boolean; value?: unknown; error?: string; code?: string; message?: string } = {};
+  try {
+    const value = JSON.parse(text) as unknown;
+    if (value && typeof value === "object") parsed = value as typeof parsed;
+  } catch {
+    parsed = { message: text.slice(0, 180) };
+  }
+  if (!response.ok || parsed.ok === false) {
+    return {
+      ok: false,
+      error: parsed.error || `http ${response.status}`,
+      code: parsed.code,
+      message: parsed.message,
+    };
+  }
+  return { ok: true, value: parsed.value };
+}
+
+function remoteBlob(origin: string, secret: string): PagesBlobStore {
+  const url = new URL(ACCOUNT_BLOB_PATH, `${origin}/`).toString();
+  const call = async (payload: Record<string, unknown>) => {
+    const result = await postAccountBlob(url, secret, payload);
+    if (!result.ok) {
+      const error = new Error([result.code, result.message || result.error].filter(Boolean).join(" ") || "blob function failed");
+      if (result.code) (error as Error & { code?: string }).code = result.code;
+      throw error;
+    }
+    return result;
+  };
+  return {
+    async get(key) {
+      const result = await call(key === "_probe" ? { op: "probe" } : { op: "get", key });
+      return result.value ?? null;
+    },
+    async setJSON(key, value) {
+      await call({ op: "set", key, value });
+    },
+    async delete(key) {
+      await call({ op: "delete", key });
+    },
+  };
+}
+
+/** 本进程里的 SDK。占位符没被替换、环境变量也没有时，getStore 会同步抛出 MISSING_ENVIRONMENT。 */
+async function openInProcessBlob(): Promise<DurableStore | null> {
   let getStore: typeof import("@edgeone/pages-blob").getStore;
   try {
     ({ getStore } = await import("@edgeone/pages-blob"));
-  } catch {
+  } catch (error) {
+    console.warn(`Crow Library EdgeOne Blob open failed: ${describeBlobError(error)}`);
     return null;
   }
   let blob: PagesBlobStore;
   try {
     const token = process.env.PAGES_BLOB_DEPLOY_CREDENTIAL?.trim();
     const projectId = process.env.PAGES_PROJECT_ID?.trim();
+    if ((token && !projectId) || (!token && projectId)) {
+      console.warn("Crow Library EdgeOne Blob open failed: MISSING_ENVIRONMENT external access needs both PAGES_BLOB_DEPLOY_CREDENTIAL and PAGES_PROJECT_ID.");
+    }
     blob = token && projectId
       ? getStore({ name: BLOB_NAME, consistency: "strong", token, projectId })
       : getStore({ name: BLOB_NAME, consistency: "strong" });
-  } catch {
+  } catch (error) {
+    console.warn(`Crow Library EdgeOne Blob open failed: ${describeBlobError(error)}`);
     return null;
   }
   try {
     await withTimeout(blob.get("_probe", { type: "text", consistency: "strong" }));
-  } catch {
+  } catch (error) {
+    console.warn(`Crow Library EdgeOne Blob open failed: ${describeBlobError(error)}`);
     return null;
   }
   return blobStore(blob);
+}
+
+/** 原生 Cloud Function 里的 getStore。Next 进程没有部署凭证时走这条。 */
+async function openBlobViaFunction(): Promise<DurableStore | null> {
+  if (process.env.CROW_BLOB_FUNCTION === "off") return null;
+  const origin = resolveBlobFunctionOrigin();
+  if (!origin) return null;
+  const secret = accountStoreKey(process.env);
+  if (!secret) {
+    console.warn("Crow Library EdgeOne Blob function open failed: SMTP_PASS or CROW_ACCOUNT_STORE_KEY is required to authenticate the cloud function.");
+    return null;
+  }
+  const blob = remoteBlob(origin, secret);
+  try {
+    await withTimeout(blob.get("_probe", { type: "text", consistency: "strong" }));
+  } catch (error) {
+    console.warn(`Crow Library EdgeOne Blob function open failed: ${describeBlobError(error)}`);
+    return null;
+  }
+  return blobStore(blob);
+}
+
+export async function defaultOpenBlob(): Promise<DurableStore | null> {
+  const direct = await openInProcessBlob();
+  if (direct) return direct;
+  return openBlobViaFunction();
 }
 
 interface AccountRow {
@@ -369,7 +542,9 @@ async function selectStore(): Promise<DurableStore | null> {
   try {
     const blob = await deps.openBlob();
     if (blob) return blob;
-  } catch { /* 试下一种 */ }
+  } catch (error) {
+    console.warn(`Crow Library EdgeOne Blob open failed: ${describeBlobError(error)}`);
+  }
   try {
     const supabase = await deps.openSupabase();
     if (supabase) return supabase;
