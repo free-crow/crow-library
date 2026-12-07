@@ -2356,5 +2356,377 @@ export const BATCH_002_BOOKS: Book[] = [
     "updatedAt": "2026-12-08",
     "chapters": [],
     "hasFullText": true
+  },
+  {
+    "id": "batch-002-f41",
+    "title": "Wuthering Heights (1st edition, 1847)",
+    "author": "艾米莉·勃朗特（Emily Brontë / Ellis Bell）",
+    "categoryId": "lit-world",
+    "tags": [
+      "呼啸山庄（1847年初版）",
+      "英语"
+    ],
+    "intro": "1847年伦敦初版，署Ellis Bell；维基文库按初版分三卷转写。排除封面与扫描图。",
+    "originalLanguage": "英语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "艾米莉·勃朗特（Emily Brontë / Ellis Bell）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Wuthering Heights (1st edition, 1847) — 艾米莉·勃朗特（Emily Brontë / Ellis Bell）。版本：1847年伦敦初版，署Ellis Bell；维基文库按初版分三卷转写。排除封面与扫描图。。维基文库文字贡献者。来源 https://en.wikisource.org/wiki/Wuthering_Heights_(1st_edition)；编辑及贡献者历史 https://en.wikisource.org/w/index.php?title=Wuthering_Heights_(1st_edition)&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://en.wikisource.org/wiki/Wuthering_Heights_(1st_edition)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f44",
+    "title": "Tess of the D'Urbervilles (1891)",
+    "author": "托马斯·哈代（Thomas Hardy）",
+    "categoryId": "lit-world",
+    "tags": [
+      "德伯家的苔丝（1891年版）",
+      "英语"
+    ],
+    "intro": "1891年版，维基文库按此版分章转写。排除现代校注与插图。",
+    "originalLanguage": "英语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "托马斯·哈代（Thomas Hardy）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Tess of the D'Urbervilles (1891) — 托马斯·哈代（Thomas Hardy）。版本：1891年版，维基文库按此版分章转写。排除现代校注与插图。。维基文库文字贡献者。来源 https://en.wikisource.org/wiki/Tess_of_the_D%27Urbervilles_(1891)；编辑及贡献者历史 https://en.wikisource.org/w/index.php?title=Tess_of_the_D%27Urbervilles_(1891)&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://en.wikisource.org/wiki/Tess_of_the_D%27Urbervilles_(1891)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f46",
+    "title": "Leaves of Grass (1855)",
+    "author": "沃尔特·惠特曼（Walt Whitman）",
+    "categoryId": "lit-world",
+    "tags": [
+      "草叶集（1855年初版）",
+      "英语"
+    ],
+    "intro": "1855年布鲁克林初版；抽验开卷诗I celebrate myself。排除后出各版增补及现代校注。",
+    "originalLanguage": "英语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "沃尔特·惠特曼（Walt Whitman）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Leaves of Grass (1855) — 沃尔特·惠特曼（Walt Whitman）。版本：1855年布鲁克林初版；抽验开卷诗I celebrate myself。排除后出各版增补及现代校注。。维基文库文字贡献者。来源 https://en.wikisource.org/wiki/Leaves_of_Grass_(1855)；编辑及贡献者历史 https://en.wikisource.org/w/index.php?title=Leaves_of_Grass_(1855)&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://en.wikisource.org/wiki/Leaves_of_Grass_(1855)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f65",
+    "title": "Buch der Lieder (Hoffmann und Campe, Hamburg, 1827, 1. Auflage)",
+    "author": "海因里希·海涅（Heinrich Heine）",
+    "categoryId": "lit-world",
+    "tags": [
+      "歌之书（1827年Hoffmann und Campe初版）",
+      "德语"
+    ],
+    "intro": "1827年汉堡Hoffmann und Campe第一版；来源为该版 faksimile。同一页含诗作正文，故抽样与来源同页。排除封面图像及Paul Thumann插图本等。",
+    "originalLanguage": "德语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "海因里希·海涅（Heinrich Heine）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Buch der Lieder (Hoffmann und Campe, Hamburg, 1827, 1. Auflage) — 海因里希·海涅（Heinrich Heine）。版本：1827年汉堡Hoffmann und Campe第一版；来源为该版 faksimile。同一页含诗作正文，故抽样与来源同页。排除封面图像及Paul Thumann插图本等。。维基文库文字贡献者。来源 https://de.wikisource.org/wiki/Buch_der_Lieder；编辑及贡献者历史 https://de.wikisource.org/w/index.php?title=Buch_der_Lieder&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://de.wikisource.org/wiki/Buch_der_Lieder",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f69",
+    "title": "La Regenta (1900)",
+    "author": "莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）",
+    "categoryId": "lit-world",
+    "tags": [
+      "摄政夫人（1900年版）",
+      "西班牙语"
+    ],
+    "intro": "1900年版（来源页标明La Regenta (1900) de Leopoldo Alas）。排除现代校注。",
+    "originalLanguage": "西班牙语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）；Benito Pérez Galdós（序）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "La Regenta (1900) — 莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）；Benito Pérez Galdós（序）。版本：1900年版（来源页标明La Regenta (1900) de Leopoldo Alas）。排除现代校注。。维基文库文字贡献者。来源 https://es.wikisource.org/wiki/La_Regenta；编辑及贡献者历史 https://es.wikisource.org/w/index.php?title=La_Regenta&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://es.wikisource.org/wiki/La_Regenta",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f75",
+    "title": "Confessiones (ed. Migne, Patrologia Latina, 1841)",
+    "author": "希波的奥古斯丁（Aurelius Augustinus）；本版为Jacques-Paul Migne（卒于1875-10-24）1841年整理",
+    "categoryId": "lit-world",
+    "tags": [
+      "忏悔录（米涅《拉丁教父文集》1841年本）",
+      "拉丁语"
+    ],
+    "intro": "Jacques-Paul Migne Patrologia Latina 1841年本（抽样页标明editio: Migne 1841）。排除现代校注。整理者Migne财产权已届满，须一并署名。",
+    "originalLanguage": "拉丁语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "希波的奥古斯丁（Aurelius Augustinus）；本版为Jacques-Paul Migne（卒于1875-10-24）1841年整理；Jacques-Paul Migne（编）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Confessiones (ed. Migne, Patrologia Latina, 1841) — 希波的奥古斯丁（Aurelius Augustinus）；本版为Jacques-Paul Migne（卒于1875-10-24）1841年整理；Jacques-Paul Migne（编）。版本：Jacques-Paul Migne Patrologia Latina 1841年本（抽样页标明editio: Migne 1841）。排除现代校注。整理者Migne财产权已届满，须一并署名。。维基文库文字贡献者。来源 https://la.wikisource.org/wiki/Confessiones_(Migne)；编辑及贡献者历史 https://la.wikisource.org/w/index.php?title=Confessiones_(Migne)&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://la.wikisource.org/wiki/Confessiones_(Migne)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f76",
+    "title": "Quo vadis (Gebethner i Wolff, 1896)",
+    "author": "亨里克·显克微支（Henryk Sienkiewicz）",
+    "categoryId": "lit-world",
+    "tags": [
+      "你往何处去（1896年Gebethner i Wolff本）",
+      "波兰语"
+    ],
+    "intro": "1896年Gebethner i Wolff出版，印刷W. L. Anczyc（章节页Dane tekstu标明）。排除现代校注与插图。",
+    "originalLanguage": "波兰语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "亨里克·显克微支（Henryk Sienkiewicz）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Quo vadis (Gebethner i Wolff, 1896) — 亨里克·显克微支（Henryk Sienkiewicz）。版本：1896年Gebethner i Wolff出版，印刷W. L. Anczyc（章节页Dane tekstu标明）。排除现代校注与插图。。维基文库文字贡献者。来源 https://pl.wikisource.org/wiki/Quo_vadis；编辑及贡献者历史 https://pl.wikisource.org/w/index.php?title=Quo_vadis&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://pl.wikisource.org/wiki/Quo_vadis",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f78",
+    "title": "Röda rummet (1879)",
+    "author": "奥古斯特·斯特林堡（August Strindberg）",
+    "categoryId": "lit-world",
+    "tags": [
+      "红房间（1879年）",
+      "瑞典语"
+    ],
+    "intro": "1879年小说（来源页标明Roman år 1879. Skildringar ur Artist- och Författarlivet）。抽验第6章。排除现代校注。第1批已有Fröken Julie，本书为不同作品。",
+    "originalLanguage": "瑞典语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "奥古斯特·斯特林堡（August Strindberg）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Röda rummet (1879) — 奥古斯特·斯特林堡（August Strindberg）。版本：1879年小说（来源页标明Roman år 1879. Skildringar ur Artist- och Författarlivet）。抽验第6章。排除现代校注。第1批已有Fröken Julie，本书为不同作品。。维基文库文字贡献者。来源 https://sv.wikisource.org/wiki/R%C3%B6da_rummet；编辑及贡献者历史 https://sv.wikisource.org/w/index.php?title=R%C3%B6da_rummet&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://sv.wikisource.org/wiki/R%C3%B6da_rummet",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f99",
+    "title": "The Mayor of Casterbridge (Hardy, 1886)",
+    "author": "托马斯·哈代（Thomas Hardy）",
+    "categoryId": "lit-world",
+    "tags": [
+      "卡斯特桥市长（1886年本）",
+      "英语"
+    ],
+    "intro": "1886年本（维基文库题Hardy, 1886）。排除现代校注。",
+    "originalLanguage": "英语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "托马斯·哈代（Thomas Hardy）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "The Mayor of Casterbridge (Hardy, 1886) — 托马斯·哈代（Thomas Hardy）。版本：1886年本（维基文库题Hardy, 1886）。排除现代校注。。维基文库文字贡献者。来源 https://en.wikisource.org/wiki/The_Mayor_of_Casterbridge_(Hardy,_1886)；编辑及贡献者历史 https://en.wikisource.org/w/index.php?title=The_Mayor_of_Casterbridge_%28Hardy%2C_1886%29&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Mayor_of_Casterbridge_(Hardy,_1886)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f107",
+    "title": "Erewhon; or, Over the Range (1872)",
+    "author": "塞缪尔·巴特勒（Samuel Butler）",
+    "categoryId": "lit-world",
+    "tags": [
+      "埃瑞璜（1872年本）",
+      "英语"
+    ],
+    "intro": "1872年本；维基文库按Erewhon-1872-003.djvu转写。排除现代校注。",
+    "originalLanguage": "英语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "塞缪尔·巴特勒（Samuel Butler）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Erewhon; or, Over the Range (1872) — 塞缪尔·巴特勒（Samuel Butler）。版本：1872年本；维基文库按Erewhon-1872-003.djvu转写。排除现代校注。。维基文库文字贡献者。来源 https://en.wikisource.org/wiki/Erewhon;_or_Over_the_Range_(1872)；编辑及贡献者历史 https://en.wikisource.org/w/index.php?title=Erewhon%3B_or_Over_the_Range_%281872%29&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://en.wikisource.org/wiki/Erewhon;_or_Over_the_Range_(1872)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f108",
+    "title": "Phèdre (Racine), Didot, 1854",
+    "author": "让·拉辛（Jean Racine）",
+    "categoryId": "lit-world",
+    "tags": [
+      "菲德拉（Didot 1854本）",
+      "法语"
+    ],
+    "intro": "1854年巴黎Firmin Didot兄弟《拉辛作品集》本中的《菲德拉》；维基文库题Phèdre (Racine), Didot, 1854并标validé。排除封面、扫描图与现代校注。",
+    "originalLanguage": "法语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "让·拉辛（Jean Racine）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Phèdre (Racine), Didot, 1854 — 让·拉辛（Jean Racine）。版本：1854年巴黎Firmin Didot兄弟《拉辛作品集》本中的《菲德拉》；维基文库题Phèdre (Racine), Didot, 1854并标validé。排除封面、扫描图与现代校注。。维基文库文字贡献者。来源 https://fr.wikisource.org/wiki/Ph%C3%A8dre_(Racine),_Didot,_1854；编辑及贡献者历史 https://fr.wikisource.org/w/index.php?title=Ph%C3%A8dre_%28Racine%29%2C_Didot%2C_1854&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://fr.wikisource.org/wiki/Ph%C3%A8dre_(Racine),_Didot,_1854",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
+  },
+  {
+    "id": "batch-002-f110",
+    "title": "Krzyżacy (Sienkiewicz, B. Milski, Gdańsk, 1900)",
+    "author": "亨利克·显克维奇（Henryk Sienkiewicz）",
+    "categoryId": "lit-world",
+    "tags": [
+      "十字军骑士（1900年B. Milski本）",
+      "波兰语"
+    ],
+    "intro": "1900年格但斯克B. Milski本；维基文库Dane tekstu写明wydawca/druk=B. Milski、rok=1900。排除封面与扫描图。",
+    "originalLanguage": "波兰语",
+    "format": "TXT",
+    "copyright": {
+      "status": "approved",
+      "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
+      "rightsHolder": "亨利克·显克维奇（Henryk Sienkiewicz）；维基文库文字贡献者",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
+      "attributionText": "Krzyżacy (Sienkiewicz, B. Milski, Gdańsk, 1900) — 亨利克·显克维奇（Henryk Sienkiewicz）。版本：1900年格但斯克B. Milski本；维基文库Dane tekstu写明wydawca/druk=B. Milski、rok=1900。排除封面与扫描图。。维基文库文字贡献者。来源 https://pl.wikisource.org/wiki/Krzy%C5%BCacy_(Sienkiewicz,_1900)；编辑及贡献者历史 https://pl.wikisource.org/w/index.php?title=Krzy%C5%BCacy_%28Sienkiewicz%2C_1900%29&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "sourceUrl": "https://pl.wikisource.org/wiki/Krzy%C5%BCacy_(Sienkiewicz,_1900)",
+      "sourceDate": "2026-12-08",
+      "reviewedBy": "Batch 002 edition and source review",
+      "reviewedAt": "2026-12-08"
+    },
+    "aiAllowed": true,
+    "heat": 0,
+    "updatedAt": "2026-12-08",
+    "chapters": [],
+    "hasFullText": true
   }
 ];
