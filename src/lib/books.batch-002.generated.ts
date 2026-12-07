@@ -2496,11 +2496,11 @@ export const BATCH_002_BOOKS: Book[] = [
     "copyright": {
       "status": "approved",
       "basis": "中国大陆著作权法：自然人作品财产权至作者死亡后第50年12月31日（法律文本：http://www.npc.gov.cn/npc/c2/c30834/202011/t20201119_308796.html）。以外文原作指定版本文字层为准，不以美国公有领域、古腾堡标签或网站免费阅读作为中国或全球清权依据。译本、现代校注、封面、插图、扫描图与现成电子书须另审。维基文库文字转写按CC BY-SA 4.0保守处理（https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans）。",
-      "rightsHolder": "莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）；Benito Pérez Galdós（序）；维基文库文字贡献者",
+      "rightsHolder": "莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）；维基文库文字贡献者",
       "licenseName": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
       "permissionScope": "在线阅读、下载及格式转换；再分发或改编须署名、保留来源并以相同方式共享。",
-      "attributionText": "La Regenta (1900) — 莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）；Benito Pérez Galdós（序）。版本：1900年版（来源页标明La Regenta (1900) de Leopoldo Alas）。排除现代校注。。维基文库文字贡献者。来源 https://es.wikisource.org/wiki/La_Regenta；编辑及贡献者历史 https://es.wikisource.org/w/index.php?title=La_Regenta&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
+      "attributionText": "La Regenta (1900) — 莱奥波尔多·阿拉斯（Leopoldo Alas / Clarín）。版本：1900年版（来源页标明La Regenta (1900) de Leopoldo Alas）。排除现代校注。。维基文库文字贡献者。来源 https://es.wikisource.org/wiki/La_Regenta；编辑及贡献者历史 https://es.wikisource.org/w/index.php?title=La_Regenta&action=history。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans。唯一修改：重排指定版本的文字。",
       "sourceUrl": "https://es.wikisource.org/wiki/La_Regenta",
       "sourceDate": "2026-12-08",
       "reviewedBy": "Batch 002 edition and source review",
