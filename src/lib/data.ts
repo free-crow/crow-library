@@ -1,5 +1,6 @@
 import type { Book, Category } from "./types";
 import { NEW_BOOKS } from "./books.generated";
+import { BATCH_002_BOOKS } from "./books.batch-002.generated";
 import { SIKU_BOOKS } from "./books.siku.generated";
 
 /**
@@ -316,6 +317,7 @@ export const BOOKS: Book[] = [
   },
   ...NEW_BOOKS,
   ...SIKU_BOOKS,
+  ...BATCH_002_BOOKS,
 ];
 
 /** 分类 id → 名称（支持多级） */
