@@ -3,6 +3,7 @@ import { NEW_BOOKS } from "./books.generated";
 import { BATCH_002_BOOKS } from "./books.batch-002.generated";
 import { BATCH_003_BOOKS } from "./books.batch-003.generated";
 import { SCIENCE_001_BOOKS } from "./books.science-001.generated";
+import { SCIENCE_001_CONTINUATION_BOOKS } from "./books.science-001-continuation.generated";
 import { SIKU_BOOKS } from "./books.siku.generated";
 
 /**
@@ -322,6 +323,7 @@ export const BOOKS: Book[] = [
   ...BATCH_002_BOOKS,
   ...BATCH_003_BOOKS,
   ...SCIENCE_001_BOOKS,
+  ...SCIENCE_001_CONTINUATION_BOOKS,
 ];
 
 /** 分类 id → 名称（支持多级） */
