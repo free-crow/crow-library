@@ -6,6 +6,7 @@ import { SCIENCE_001_BOOKS } from "./books.science-001.generated";
 import { SCIENCE_001_CONTINUATION_BOOKS } from "./books.science-001-continuation.generated";
 import { SCIENCE_001_CHAPTER_BOOKS } from "./books.science-001-chapters.generated";
 import { SCIENCE_001_REVIEWED_BOOKS } from "./books.science-001-reviewed.generated";
+import { SCIENCE_001_RETRY_BOOKS } from "./books.science-001-retry.generated";
 import { SIKU_BOOKS } from "./books.siku.generated";
 
 /**
@@ -328,6 +329,7 @@ export const BOOKS: Book[] = [
   ...SCIENCE_001_CONTINUATION_BOOKS,
   ...SCIENCE_001_CHAPTER_BOOKS,
   ...SCIENCE_001_REVIEWED_BOOKS,
+  ...SCIENCE_001_RETRY_BOOKS,
 ];
 
 /** 分类 id → 名称（支持多级） */
